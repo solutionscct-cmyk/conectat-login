@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Iniciar sesión</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    background: #121212;
+  }
+  #btnBox { text-align: center; }
+  p { color: #ccc; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+  <div id="btnBox">
+    <p>Inicia sesión para continuar</p>
+    <div id="googleBtn"></div>
+  </div>
+
+<script>
+// ⚠️ Debe ser EXACTAMENTE el mismo Client ID que en Code.gs y Script.html
+const GOOGLE_CLIENT_ID = '333000196843-nglffh9bu09ri7nuaflot76fnstmmigq.apps.googleusercontent.com';
+
+function initGoogle() {
+  if (window.google && google.accounts && google.accounts.id) {
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: onCredential
+    });
+    google.accounts.id.renderButton(
+      document.getElementById('googleBtn'),
+      { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 260 }
+    );
+  } else {
+    setTimeout(initGoogle, 200);
+  }
+}
+
+function onCredential(response) {
+  // Manda el idToken de vuelta a la ventana que abrió este popup
+  if (window.opener) {
+    window.opener.postMessage(
+      { type: 'CONECTAT_GOOGLE_LOGIN', idToken: response.credential },
+      '*' // en producción puedes restringirlo al origen exacto de tu app
+    );
+  }
+  window.close();
+}
+
+initGoogle();
+</script>
+</body>
+</html>
